@@ -365,6 +365,9 @@ theorem cook_cts_eval_sim_at_data_cones_origin_step_degenerate (cts : CyclicTagS
   rcases w₀ with _ | ⟨a, rest⟩
   · exact absurd rfl hw
   have hk0 : cts.cycleLen = 0 := by omega
+  have happ : cts.appendants = [] := by
+    apply List.length_eq_zero_iff.mp
+    exact hk0
   set w_final := (cts.cts_eval_with_idx (n + 1) (a :: rest) idx₀).1 with hwf
   set idx_final := (cts.cts_eval_with_idx (n + 1) (a :: rest) idx₀).2 with hif
   set w_mid := (cts.cts_step idx₀ (a :: rest)).1 with hwm
@@ -381,10 +384,10 @@ theorem cook_cts_eval_sim_at_data_cones_origin_step_degenerate (cts : CyclicTagS
     | zero => simp [cook_total_M_from]
     | succ n ih =>
       rw [cook_total_M_from_succ, ih idx]
-      simp [hk0, cook_M_empty]
+      simp [happ, cook_M_empty]
       omega
   have hM₁0 : M₁ = 30 := by
-    simp [hM₁, hk0, cook_M_empty]
+    simp [hM₁, happ, cook_M_empty]
   have hMsplit :
       cook_total_M_from cts (n + 1) idx₀ = M₁ + cook_total_M_from cts n idx_mid := by
     rw [hM₁0, hMdeg (n + 1) idx₀, hMdeg n idx_mid]
