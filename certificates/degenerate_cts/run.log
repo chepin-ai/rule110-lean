@@ -1,0 +1,27 @@
+{
+  "schema": "degenerate-cts-bookkeeping/v1",
+  "verdict": "PASS",
+  "appendants": [],
+  "cycleLen": 0,
+  "word_lengths": [
+    1,
+    8
+  ],
+  "indices": [
+    0,
+    4
+  ],
+  "n_range": [
+    0,
+    6
+  ],
+  "checks": 89250,
+  "identities": {
+    "step": "(a::rest, idx) -> (rest, idx)",
+    "index": "idx_mid = idx; separately (idx+1) mod 0 = idx+1, so microstep_split is inapplicable",
+    "M_split": "total_M(n+1,idx) = 30 + total_M(n,idx)",
+    "eval": "eval(n+1,a::rest,idx) = eval(n,rest,idx)"
+  },
+  "negative_control": "cycleLen=0 has no appendant-selection path; cannot use the positive-cycle index lemma",
+  "validator_sha256": "3453b71d9973cacfd10931ca6361ec85b8a5d952b04ffc1ec77524d9cff963bf"
+}

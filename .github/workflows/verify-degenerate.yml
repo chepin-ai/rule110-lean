@@ -1,0 +1,36 @@
+name: verify-degenerate-cts
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lean-version: leanprover/lean4:v4.29.1
+      - name: Fetch dependency caches
+        run: lake exe cache get
+        timeout-minutes: 45
+      - name: Build induction module
+        run: lake build Rule110.CookStage3Induction
+        timeout-minutes: 150
+      - name: Check axiom dependencies
+        run: lake env lean Rule110/DegenerateAudit.lean > degenerate-axioms.log
+        timeout-minutes: 20
+      - name: Run independent finite certificate
+        run: python3 certificates/degenerate_cts/verify.py | tee certificates/degenerate_cts/run.log
+      - name: Enforce discharge and no placeholders
+        run: python3 scripts/audit_degenerate.py Rule110/CookStage3Induction.lean degenerate-axioms.log
+      - name: Upload verification evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: degenerate-verification-${{ github.sha }}
+          path: |
+            degenerate-axioms.log
+            certificates/degenerate_cts/certificate.json
+            certificates/degenerate_cts/run.log
