@@ -121,20 +121,20 @@ theorem rao_cramer_lower_bound (n m : ℕ) [NeZero n] (M : StatisticalManifold n
     have h1 : ∑ i, M.density θ i * (T.estimate i - θ (0 : Fin n)) * score M θ i (0 : Fin n) =
         ∑ i, M.density θ i * T.estimate i * score M θ i (0 : Fin n) - θ (0 : Fin n) * ∑ i, M.density θ i * score M θ i (0 : Fin n) := by
       simp only [Finset.sum_sub_distrib, Finset.mul_sum, Finset.sum_mul]
-      congr 1; funext i; ring
+      ring_nf
     rw [h1]
     have h2 : ∑ i, M.density θ i * score M θ i (0 : Fin n) = 0 := score_expectation_zero M θ (0 : Fin n) hreg_score
     rw [h2]; simp
     have h3 : ∑ i, M.density θ i * T.estimate i * score M θ i (0 : Fin n) = 1 := by
       have h4 : ∀ i, M.density θ i * T.estimate i * score M θ i (0 : Fin n) =
           T.estimate i * deriv (fun t => M.density (Function.update θ (0 : Fin n) t) i) (θ (0 : Fin n)) := by
-        intro i; rw [score_as_density_ratio, mul_div_assoc]; field_simp [M.density_pos θ i]
+        intro i; rw [score_as_density_ratio, ← mul_div_assoc]; field_simp [M.density_pos θ i]
       rw [Finset.sum_congr rfl (fun i _ => h4 i)]
       have h5 : HasDerivAt (fun t => ∑ i, T.estimate i * M.density (Function.update θ (0 : Fin n) t) i)
           (∑ i, T.estimate i * deriv (fun t => M.density (Function.update θ (0 : Fin n) t) i) (θ (0 : Fin n))) (θ (0 : Fin n)) := by
         apply HasDerivAt.sum; intro i _
         exact (M.partialDifferentiable θ i 0).mul (differentiableAt_const (T.estimate i))
-      rw [h5.deriv]
+      rw [← h5.deriv]
       have h6 : ∀ t, ∑ i, T.estimate i * M.density (Function.update θ (0 : Fin n) t) i = t := by
         intro t; have h7 : ∑ i, M.density (Function.update θ (0 : Fin n) t) i * T.estimate i = t := by
           have h8 := T.unbiased (Function.update θ (0 : Fin n) t); simpa [Function.update_self] using h8
@@ -150,4 +150,5 @@ theorem rao_cramer_lower_bound (n m : ℕ) [NeZero n] (M : StatisticalManifold n
   rw [h_lhs] at h_cs; rw [h_rhs2] at h_cs
   have h_ineq : 1 ≤ (∑ i, M.density θ i * (T.estimate i - θ (0 : Fin n)) ^ 2) * fisherInformation M θ (0 : Fin n) (0 : Fin n) := by linarith
   have h_pos : fisherInformation M θ (0 : Fin n) (0 : Fin n) > 0 := hI
-  exact (le_div_iff₀ h_pos).mpr h_ineq
+  field_simp [h_pos] at *
+  exact h_ineq
