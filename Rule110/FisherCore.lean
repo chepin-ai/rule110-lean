@@ -76,7 +76,7 @@ lemma score_as_density_ratio (M : StatisticalManifold n m) (θ : ParamSpace n) (
   rw [show deriv (fun t => Real.log (M.density (Function.update θ j t) i)) (θ j) =
       deriv Real.log (M.density (Function.update θ j (θ j)) i) * deriv (fun t => M.density (Function.update θ j t) i) (θ j)
       by apply deriv.comp (θ j) <;> assumption]
-  rw [Function.update_self, Real.deriv_log (ne_of_gt h_pos)]
+  rw [Real.deriv_log (ne_of_gt h_pos)]
   all_goals field_simp [h_pos]
 
 theorem score_expectation_zero (M : StatisticalManifold n m) (θ : ParamSpace n) (j : Fin n)
@@ -88,7 +88,7 @@ theorem score_expectation_zero (M : StatisticalManifold n m) (θ : ParamSpace n)
 
 theorem fisher_information_symmetric (M : StatisticalManifold n m) (θ : ParamSpace n) :
     (fisherInformation M θ)ᵀ = fisherInformation M θ := by
-  ext j k; simp [fisherInformation]; rw [Finset.sum_congr rfl (fun i _ => by ring)]
+  ext j k; simp [fisherInformation, pow_two]; rw [Finset.sum_congr rfl (fun i _ => by ring)]
 
 theorem fisher_information_psd (M : StatisticalManifold n m) (θ : ParamSpace n) (v : Fin n → ℝ) :
     Matrix.dotProduct v (fisherInformation M θ *ᵥ v) ≥ 0 := by
@@ -149,4 +149,4 @@ theorem rao_cramer_lower_bound (n m : ℕ) [NeZero n] (M : StatisticalManifold n
   rw [h_lhs] at h_cs; rw [h_rhs2] at h_cs
   have h_ineq : 1 ≤ (∑ i, M.density θ i * (T.estimate i - θ (0 : Fin n)) ^ 2) * fisherInformation M θ (0 : Fin n) (0 : Fin n) := by linarith
   have h_pos : fisherInformation M θ (0 : Fin n) (0 : Fin n) > 0 := hI
-  apply (le_div_iff₀ h_pos).mp; linarith
+  apply (le_div_iff₀ h_pos).mpr; linarith
