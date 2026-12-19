@@ -107,7 +107,7 @@ theorem fisher_information_metric_positive_definite (M : StatisticalManifold n m
   · use i0; constructor; exact Finset.mem_univ i0
     apply mul_pos; exact M.density_pos θ i0; exact pow_two_pos_of_ne_zero hi0
 
-structure UnbiasedEstimator (n m : ℕ) (M : StatisticalManifold n m) where
+structure UnbiasedEstimator (n m : ℕ) [NeZero n] (M : StatisticalManifold n m) where
   estimate : Fin m → ℝ
   unbiased : ∀ θ, ∑ i, M.density θ i * estimate i = θ (0 : Fin n)
 
@@ -120,7 +120,7 @@ theorem rao_cramer_lower_bound (n m : ℕ) [NeZero n] (M : StatisticalManifold n
   have h_cov_one : ∑ i, M.density θ i * (T.estimate i - θ (0 : Fin n)) * score M θ i (0 : Fin n) = 1 := by
     have h1 : ∑ i, M.density θ i * (T.estimate i - θ (0 : Fin n)) * score M θ i (0 : Fin n) =
         ∑ i, M.density θ i * T.estimate i * score M θ i (0 : Fin n) - θ (0 : Fin n) * ∑ i, M.density θ i * score M θ i (0 : Fin n) := by
-      simp only [Finset.sum_sub_distrib, Finset.mul_sum, Finset.sum_mul]
+      simp only [mul_comm, Finset.sum_sub_distrib, Finset.mul_sum, Finset.sum_mul]
       ring_nf
     rw [h1]
     have h2 : ∑ i, M.density θ i * score M θ i (0 : Fin n) = 0 := score_expectation_zero M θ (0 : Fin n) hreg_score
@@ -128,11 +128,11 @@ theorem rao_cramer_lower_bound (n m : ℕ) [NeZero n] (M : StatisticalManifold n
     have h3 : ∑ i, M.density θ i * T.estimate i * score M θ i (0 : Fin n) = 1 := by
       have h4 : ∀ i, M.density θ i * T.estimate i * score M θ i (0 : Fin n) =
           T.estimate i * deriv (fun t => M.density (Function.update θ (0 : Fin n) t) i) (θ (0 : Fin n)) := by
-        intro i; rw [score_as_density_ratio, div_eq_iff (ne_of_gt (M.density_pos θ i))]; ring
+        intro i; rw [score_as_density_ratio, ← mul_div_assoc, div_eq_iff (ne_of_gt (M.density_pos θ i))]; ring
       rw [Finset.sum_congr rfl (fun i _ => h4 i)]
       have h5 : HasDerivAt (fun t => ∑ i, T.estimate i * M.density (Function.update θ (0 : Fin n) t) i)
           (∑ i, T.estimate i * deriv (fun t => M.density (Function.update θ (0 : Fin n) t) i) (θ (0 : Fin n))) (θ (0 : Fin n)) := by
-        exact HasDerivAt.sum (fun i _ => (M.partialDifferentiable θ i 0).mul (differentiableAt_const (T.estimate i))
+        simpa using HasDerivAt.sum (fun i _ => (M.partialDifferentiable θ i 0).mul (differentiableAt_const (T.estimate i))
       simpa only [h5.deriv]
       have h6 : ∀ t, ∑ i, T.estimate i * M.density (Function.update θ (0 : Fin n) t) i = t := by
         intro t; have h7 : ∑ i, M.density (Function.update θ (0 : Fin n) t) i * T.estimate i = t := by
@@ -149,5 +149,4 @@ theorem rao_cramer_lower_bound (n m : ℕ) [NeZero n] (M : StatisticalManifold n
   rw [h_lhs] at h_cs; rw [h_rhs2] at h_cs
   have h_ineq : 1 ≤ (∑ i, M.density θ i * (T.estimate i - θ (0 : Fin n)) ^ 2) * fisherInformation M θ (0 : Fin n) (0 : Fin n) := by linarith
   have h_pos : fisherInformation M θ (0 : Fin n) (0 : Fin n) > 0 := hI
-  field_simp [h_pos] at *
-  exact h_ineq
+  exact (le_div_iff₀ h_pos).mp h_ineq
