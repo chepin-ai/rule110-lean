@@ -1,7 +1,7 @@
 {
   "schema": "ci-os.lean-certificate.v1",
   "component": "finite-fisher-information-core",
-  "status": "machine_verified_local_pending_remote_replay",
+  "status": "machine_verified_remote_replay_passed",
   "date": "2026-12-20",
   "lean": {
     "version": "4.29.1",
@@ -54,5 +54,20 @@
     "cook_independent": true,
     "full_amari_geometry_claimed": false,
     "multivariate_matrix_cramer_rao_claimed": false
+  },
+  "remote_verification": {
+    "repository": "chepin-ai/rule110-lean",
+    "branch": "fisher-core",
+    "evidence_commit": "d68824854ca3c2855bad62a28985b73a15cc94ee",
+    "run_id": 50532970304,
+    "job_id": 155923467481,
+    "artifact_id": 17327786617,
+    "run_conclusion": "success",
+    "all_job_steps_success": true,
+    "remote_equals_local": true,
+    "ahead_by": 0,
+    "audit_sha256": "bf932db5f9ec4e61f69d3ee822243b0529d569c5e9c7831eb7041c918816cce3",
+    "remote_local_audit_byte_identical": true,
+    "run_url": "https://github.com/chepin-ai/rule110-lean/actions/runs/50532970304"
   }
 }
