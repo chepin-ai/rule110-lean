@@ -1,0 +1,58 @@
+{
+  "schema": "ci-os.lean-certificate.v1",
+  "component": "finite-fisher-information-core",
+  "status": "machine_verified_local_pending_remote_replay",
+  "date": "2026-12-20",
+  "lean": {
+    "version": "4.29.1",
+    "commit": "f72c35b3f637c8c6571d353742168ab66cc22c00",
+    "mathlib_revision": "5e932f97dd25535344f80f9dd8da3aab83df0fe6"
+  },
+  "source": {
+    "path": "Rule110/FisherCore.lean",
+    "sha256": "bd1ebc467a44d53ba10b6bf81f728061f4c821b3dd012a64a0d0213b7de67ab7",
+    "lines": 256,
+    "forbidden_placeholders": {
+      "sorry": 0,
+      "admit": 0,
+      "custom_axiom_declarations": 0
+    }
+  },
+  "build": {
+    "compile": "lean -o .lake/build/lib/lean/Rule110/FisherCore.olean Rule110/FisherCore.lean",
+    "audit": "lean Rule110/FisherAudit.lean > fisher-axioms.log",
+    "exit_code": 0
+  },
+  "theorems": [
+    "fisher_information_symmetric",
+    "fisher_information_psd",
+    "fisher_information_metric_positive_definite",
+    "rao_cramer_lower_bound"
+  ],
+  "audit": {
+    "path": "certificates/fisher-core/fisher-axioms.log",
+    "exported_theorem_count": 4,
+    "sorryAx": false,
+    "project_specific_axioms": false,
+    "standard_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "negative_control": {
+    "custom_axiom_detected": true,
+    "sorryAx_detected": true,
+    "result": "PASS"
+  },
+  "scope": {
+    "finite_sample_space": true,
+    "positive_density": true,
+    "differentiability_explicit": true,
+    "score_regularity_explicit": true,
+    "positive_fisher_hypothesis_explicit": true,
+    "cook_independent": true,
+    "full_amari_geometry_claimed": false,
+    "multivariate_matrix_cramer_rao_claimed": false
+  }
+}

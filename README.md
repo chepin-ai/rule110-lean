@@ -48,6 +48,17 @@ universality is proved separately, via a CRT register file simulating Minsky two
 in `ugp-lean/UgpLean/Universality/TuringUniversal.lean`; the finite NAND functional-completeness
 result at the UGP level is in `ugp-lean/UgpLean/Universality/PhiMDLUniversality.lean`.
 
+## Fisher information certificate (Cook-independent)
+
+`Rule110/FisherCore.lean` formalizes positive differentiable probability models on finite sample spaces and proves four reusable information-geometry results:
+
+- `fisher_information_symmetric` — symmetry of the Fisher matrix;
+- `fisher_information_psd` — positive semidefiniteness of its quadratic form;
+- `fisher_information_metric_positive_definite` — strict positivity when every nonzero parameter direction is detected by some score vector;
+- `rao_cramer_lower_bound` — the scalar Rao–Cramér bound for the first coordinate, with unbiasedness, the score regularity identity, differentiability, and positive Fisher information as explicit hypotheses.
+
+These results are independent of Cook's construction and do not claim a full statistical-manifold or Amari-geometry formalization. `Rule110/FisherAudit.lean` audits all four exported theorems; they use only Lean's standard `propext`, `Classical.choice`, and `Quot.sound`, with no `sorryAx` or project-specific axioms. The audit certificate is stored in `certificates/fisher-core/`, and `.github/workflows/verify-fisher.yml` rebuilds the module and reruns the audit.
+
 ## Background
 
 **Rule 110** is a one-dimensional elementary cellular automaton: at each discrete time step every cell updates its binary state based on itself and its two nearest neighbors, according to the rule
@@ -131,6 +142,8 @@ Patterns extracted by organic emergence (random initial conditions → long Rule
 | `Rule110.CookC2BoundedSim` | Bounded list simulator; C2 read witness slots 0–20 |
 | `Rule110.CookC2InfTapeBridge` | `listToInfTape`; decode alignment with `tape_has_glider_at` |
 | `Rule110.CookStage1Verification` | Stage 1 summary re-exports |
+| `Rule110.FisherCore` | Finite statistical models; Fisher symmetry/PSD/strict positivity and scalar Rao–Cramér bound |
+| `Rule110.FisherAudit` | Axiom audit for the four exported Fisher theorems |
 
 ## Current proof status
 

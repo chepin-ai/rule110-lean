@@ -1,0 +1,8 @@
+'Proof_ModernInformationGeometry.fisher_information_symmetric' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Proof_ModernInformationGeometry.fisher_information_psd' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Proof_ModernInformationGeometry.fisher_information_metric_positive_definite' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Proof_ModernInformationGeometry.rao_cramer_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

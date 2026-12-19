@@ -30,8 +30,10 @@ jobs:
       - name: Fetch dependency caches
         run: lake exe cache get
         timeout-minutes: 45
-      - name: Compile Fisher core
-        run: lake env lean Rule110/FisherCore.lean
+      - name: Compile Fisher core and export module
+        run: |
+          mkdir -p .lake/build/lib/lean/Rule110
+          lake env lean -o .lake/build/lib/lean/Rule110/FisherCore.olean Rule110/FisherCore.lean
         timeout-minutes: 90
       - name: Audit axioms
         run: lake env lean Rule110/FisherAudit.lean > fisher-axioms.log
@@ -44,6 +46,7 @@ jobs:
           text=Path('fisher-axioms.log').read_text()
           assert 'sorryAx' not in text
           assert 'declaration uses' not in text
+          assert text.count('depends on axioms:') == 4
           for line in text.splitlines():
               if 'depends on axioms:' in line:
                   deps=line.split('depends on axioms:',1)[1]
