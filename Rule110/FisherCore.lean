@@ -115,19 +115,19 @@ structure UnbiasedEstimator (n m : ℕ) (M : StatisticalManifold n m) where
 theorem rao_cramer_lower_bound (n m : ℕ) [NeZero n] (M : StatisticalManifold n m) (θ : ParamSpace n)
     (T : UnbiasedEstimator n m M)
     (hreg_score : ∑ i, deriv (fun t => M.density (Function.update θ (0 : Fin n) t) i) (θ (0 : Fin n)) = 0)
-    (hI : fisherInformation M θ (0 : Fin n) 0 > 0) :
-    ∑ i, M.density θ i * (T.estimate i - θ (0 : Fin n)) ^ 2 ≥ 1 / fisherInformation M θ (0 : Fin n) 0 := by
+    (hI : fisherInformation M θ (0 : Fin n) (0 : Fin n) > 0) :
+    ∑ i, M.density θ i * (T.estimate i - θ (0 : Fin n)) ^ 2 ≥ 1 / fisherInformation M θ (0 : Fin n) (0 : Fin n) := by
   have h_cov_one : ∑ i, M.density θ i * (T.estimate i - θ (0 : Fin n)) * score M θ i (0 : Fin n) = 1 := by
     have h1 : ∑ i, M.density θ i * (T.estimate i - θ (0 : Fin n)) * score M θ i (0 : Fin n) =
         ∑ i, M.density θ i * T.estimate i * score M θ i (0 : Fin n) - θ (0 : Fin n) * ∑ i, M.density θ i * score M θ i (0 : Fin n) := by
-      simp [Finset.sum_sub_distrib, Finset.mul_sum, Finset.sum_mul]; congr; funext i; ring
+      simp only [Finset.sum_sub_distrib, Finset.mul_sum, Finset.sum_mul]
     rw [h1]
     have h2 : ∑ i, M.density θ i * score M θ i (0 : Fin n) = 0 := score_expectation_zero M θ (0 : Fin n) hreg_score
     rw [h2]; simp
     have h3 : ∑ i, M.density θ i * T.estimate i * score M θ i (0 : Fin n) = 1 := by
       have h4 : ∀ i, M.density θ i * T.estimate i * score M θ i (0 : Fin n) =
           T.estimate i * deriv (fun t => M.density (Function.update θ (0 : Fin n) t) i) (θ (0 : Fin n)) := by
-        intro i; rw [score_as_density_ratio]; field_simp [M.density_pos θ i]; ring
+        intro i; rw [score_as_density_ratio]; field_simp [M.density_pos θ i]
       rw [Finset.sum_congr rfl (fun i _ => h4 i)]
       have h5 : ∑ i, T.estimate i * deriv (fun t => M.density (Function.update θ (0 : Fin n) t) i) (θ (0 : Fin n)) =
           deriv (fun t => ∑ i, T.estimate i * M.density (Function.update θ (0 : Fin n) t) i) (θ (0 : Fin n)) := by
@@ -140,13 +140,13 @@ theorem rao_cramer_lower_bound (n m : ℕ) [NeZero n] (M : StatisticalManifold n
         simpa [mul_comm] using h7
       have h7 : (fun t => ∑ i, T.estimate i * M.density (Function.update θ (0 : Fin n) t) i) = (fun t : ℝ => t) := by
         funext t; exact h6 t
-      rw [h7]; exact deriv_id''
+      rw [h7]; simp
     linarith
   have h_cs := cauchy_schwarz_weighted (M.density θ) (fun i => T.estimate i - θ (0 : Fin n)) (fun i => score M θ i (0 : Fin n))
     (fun i => le_of_lt (M.density_pos θ i))
   have h_lhs : (∑ i, M.density θ i * (T.estimate i - θ (0 : Fin n)) * score M θ i (0 : Fin n)) ^ 2 = 1 := by rw [h_cov_one]; norm_num
-  have h_rhs2 : ∑ i, M.density θ i * (score M θ i (0 : Fin n)) ^ 2 = fisherInformation M θ (0 : Fin n) 0 := by simp [fisherInformation]
+  have h_rhs2 : ∑ i, M.density θ i * (score M θ i (0 : Fin n)) ^ 2 = fisherInformation M θ (0 : Fin n) (0 : Fin n) := by simp [fisherInformation, pow_two]
   rw [h_lhs] at h_cs; rw [h_rhs2] at h_cs
-  have h_ineq : 1 ≤ (∑ i, M.density θ i * (T.estimate i - θ (0 : Fin n)) ^ 2) * fisherInformation M θ (0 : Fin n) 0 := by linarith
-  have h_pos : fisherInformation M θ (0 : Fin n) 0 > 0 := hI
-  apply (le_div_iff₀ h_pos).mpr; linarith
+  have h_ineq : 1 ≤ (∑ i, M.density θ i * (T.estimate i - θ (0 : Fin n)) ^ 2) * fisherInformation M θ (0 : Fin n) (0 : Fin n) := by linarith
+  have h_pos : fisherInformation M θ (0 : Fin n) (0 : Fin n) > 0 := hI
+  apply (le_div_iff₀ h_pos).mp; linarith
