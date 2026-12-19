@@ -1,0 +1,50 @@
+name: verify-degenerate-cts
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Lean 4.29.1 from the official release
+        run: |
+          python3 -m pip install --quiet zstandard
+          curl -L --fail --retry 3 --connect-timeout 20 --max-time 240 \
+            https://github.com/leanprover/lean4/releases/download/v4.29.1/lean-4.29.1-linux.tar.zst \
+            -o /tmp/lean-4.29.1-linux.tar.zst
+          python3 - <<'PY'
+          import tarfile, zstandard
+          with open('/tmp/lean-4.29.1-linux.tar.zst', 'rb') as source:
+              with zstandard.ZstdDecompressor().stream_reader(source) as reader:
+                  with tarfile.open(fileobj=reader, mode='r|') as archive:
+                      archive.extractall('/home/runner', filter='data')
+          PY
+          echo /home/runner/lean-4.29.1-linux/bin >> "$GITHUB_PATH"
+      - name: Fetch dependency caches
+        run: lake exe cache get
+        timeout-minutes: 45
+      - name: Build induction module
+        run: lake build Rule110.CookStage3Induction
+        timeout-minutes: 150
+      - name: Check axiom dependencies
+        run: lake env lean Rule110/DegenerateAudit.lean > degenerate-axioms.log
+        timeout-minutes: 20
+      - name: Run independent finite certificate
+        run: python3 certificates/degenerate_cts/verify.py | tee certificates/degenerate_cts/run.log
+      - name: Enforce discharge and no placeholders
+        run: python3 scripts/audit_degenerate.py Rule110/CookStage3Induction.lean degenerate-axioms.log
+      - name: Upload verification evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: degenerate-verification-${{ github.sha }}
+          path: |
+            degenerate-axioms.log
+            certificates/degenerate_cts/certificate.json
+            certificates/degenerate_cts/run.log

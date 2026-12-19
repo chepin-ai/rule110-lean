@@ -1,0 +1,7 @@
+import Rule110.FisherCore
+
+open Proof_ModernInformationGeometry
+#print axioms fisher_information_symmetric
+#print axioms fisher_information_psd
+#print axioms fisher_information_metric_positive_definite
+#print axioms rao_cramer_lower_bound

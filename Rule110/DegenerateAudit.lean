@@ -1,0 +1,7 @@
+import Rule110.CookStage3Induction
+
+open Rule110
+
+#print axioms cook_cts_eval_sim_at_data_cones_origin_step_degenerate
+#print axioms cook_cts_eval_sim_at_data_cones_origin_step
+#print axioms cook_cts_eval_sim_at_data_cones_origin_ind

@@ -1,0 +1,57 @@
+name: verify-fisher-core
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Lean 4.29.1 from the official release
+        run: |
+          python3 -m pip install --quiet zstandard
+          curl -L --fail --retry 3 --connect-timeout 20 --max-time 240 \
+            https://github.com/leanprover/lean4/releases/download/v4.29.1/lean-4.29.1-linux.tar.zst \
+            -o /tmp/lean-4.29.1-linux.tar.zst
+          python3 - <<'PY'
+          import tarfile, zstandard
+          with open('/tmp/lean-4.29.1-linux.tar.zst', 'rb') as source:
+              with zstandard.ZstdDecompressor().stream_reader(source) as reader:
+                  with tarfile.open(fileobj=reader, mode='r|') as archive:
+                      archive.extractall('/home/runner', filter='data')
+          PY
+          echo /home/runner/lean-4.29.1-linux/bin >> "$GITHUB_PATH"
+      - name: Fetch dependency caches
+        run: lake exe cache get
+        timeout-minutes: 45
+      - name: Compile Fisher core
+        run: lake env lean Rule110/FisherCore.lean
+        timeout-minutes: 90
+      - name: Audit axioms
+        run: lake env lean Rule110/FisherAudit.lean > fisher-axioms.log
+        timeout-minutes: 20
+      - name: Enforce proof status
+        run: |
+          test ! -s fisher-axioms.log || ! grep -E 'sorryAx|declaration uses' fisher-axioms.log
+          python3 - <<'PY'
+          from pathlib import Path
+          text=Path('fisher-axioms.log').read_text()
+          assert 'sorryAx' not in text
+          assert 'declaration uses' not in text
+          for line in text.splitlines():
+              if 'depends on axioms:' in line:
+                  deps=line.split('depends on axioms:',1)[1]
+                  assert 'sorry' not in deps.lower()
+          print('FISHER_CORE_AUDIT=PASS')
+          PY
+      - name: Upload Fisher audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: fisher-core-audit-${{ github.sha }}
+          path: fisher-axioms.log
