@@ -14,9 +14,9 @@ lemma deriv_finset_sum {ι : Type*} [Fintype ι] {f : ι → ℝ → ℝ} {x : �
   rw [h2.deriv]
 
 lemma fisher_quadratic_form {n m : ℕ} (M : StatisticalManifold n m) (θ : ParamSpace n) (v : Fin n → ℝ) :
-    Matrix.dotProduct v (fisherInformation M θ *ᵥ v) =
+    dotProduct v (fisherInformation M θ *ᵥ v) =
     ∑ i : Fin m, M.density θ i * (∑ j : Fin n, v j * score M θ i j) ^ 2 := by
-  simp [fisherInformation, Matrix.mulVec, Matrix.dotProduct]
+  simp [fisherInformation, Matrix.mulVec, dotProduct]
   calc
     ∑ k, v k * (∑ j, (∑ i, M.density θ i * score M θ i j * score M θ i k) * v j)
       = ∑ k, ∑ j, ∑ i, v k * M.density θ i * score M θ i j * score M θ i k * v j := by
@@ -88,17 +88,17 @@ theorem score_expectation_zero (M : StatisticalManifold n m) (θ : ParamSpace n)
 
 theorem fisher_information_symmetric (M : StatisticalManifold n m) (θ : ParamSpace n) :
     (fisherInformation M θ)ᵀ = fisherInformation M θ := by
-  ext j k; simp [fisherInformation, pow_two]; rw [Finset.sum_congr rfl (fun i _ => by ring)]
+  ext j k; simp [fisherInformation, mul_comm]
 
 theorem fisher_information_psd (M : StatisticalManifold n m) (θ : ParamSpace n) (v : Fin n → ℝ) :
-    Matrix.dotProduct v (fisherInformation M θ *ᵥ v) ≥ 0 := by
+    dotProduct v (fisherInformation M θ *ᵥ v) ≥ 0 := by
   rw [fisher_quadratic_form]; apply Finset.sum_nonneg; intro i _
   apply mul_nonneg; exact le_of_lt (M.density_pos θ i); apply pow_two_nonneg
 
 /-- Fisher information metric is positive definite under regularity conditions. -/
 theorem fisher_information_metric_positive_definite (M : StatisticalManifold n m) (θ : ParamSpace n)
     (hreg : ∀ v : Fin n → ℝ, v ≠ 0 → ∃ i : Fin m, ∑ j : Fin n, v j * score M θ i j ≠ 0) :
-    ∀ v : Fin n → ℝ, v ≠ 0 → Matrix.dotProduct v (fisherInformation M θ *ᵥ v) > 0 := by
+    ∀ v : Fin n → ℝ, v ≠ 0 → dotProduct v (fisherInformation M θ *ᵥ v) > 0 := by
   intro v hv
   rw [fisher_quadratic_form]
   rcases hreg v hv with ⟨i0, hi0⟩
@@ -128,13 +128,12 @@ theorem rao_cramer_lower_bound (n m : ℕ) [NeZero n] (M : StatisticalManifold n
     have h3 : ∑ i, M.density θ i * T.estimate i * score M θ i (0 : Fin n) = 1 := by
       have h4 : ∀ i, M.density θ i * T.estimate i * score M θ i (0 : Fin n) =
           T.estimate i * deriv (fun t => M.density (Function.update θ (0 : Fin n) t) i) (θ (0 : Fin n)) := by
-        intro i; rw [score_as_density_ratio, ← mul_div_assoc]; field_simp [M.density_pos θ i]
+        intro i; rw [score_as_density_ratio, div_eq_iff (ne_of_gt (M.density_pos θ i))]; ring
       rw [Finset.sum_congr rfl (fun i _ => h4 i)]
       have h5 : HasDerivAt (fun t => ∑ i, T.estimate i * M.density (Function.update θ (0 : Fin n) t) i)
           (∑ i, T.estimate i * deriv (fun t => M.density (Function.update θ (0 : Fin n) t) i) (θ (0 : Fin n))) (θ (0 : Fin n)) := by
-        apply HasDerivAt.sum; intro i _
-        exact (M.partialDifferentiable θ i 0).mul (differentiableAt_const (T.estimate i))
-      rw [← h5.deriv]
+        exact HasDerivAt.sum (fun i _ => (M.partialDifferentiable θ i 0).mul (differentiableAt_const (T.estimate i))
+      simpa only [h5.deriv]
       have h6 : ∀ t, ∑ i, T.estimate i * M.density (Function.update θ (0 : Fin n) t) i = t := by
         intro t; have h7 : ∑ i, M.density (Function.update θ (0 : Fin n) t) i * T.estimate i = t := by
           have h8 := T.unbiased (Function.update θ (0 : Fin n) t); simpa [Function.update_self] using h8
